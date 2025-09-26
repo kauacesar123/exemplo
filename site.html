@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Livraria &mdash; Loja Online</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="container">
+      <div class="brand">
+        <svg width="44" height="44" viewBox="0 0 24 24" fill="none" aria-hidden><rect width="24" height="24" rx="6" fill="#fff"/><path d="M6 7h12v2H6zM6 11h12v6H6z" fill="#0b74de"/></svg>
+        <div>
+          <h1>Livraria Fácil</h1>
+          <div class="subtitle">Compre livros com frete rápido</div>
+        </div>
+      </div>
+      <div class="search">
+        <input id="search" placeholder="Buscar por título, autor ou ISBN..." />
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section>
+      <h2>Destaques</h2>
+      <div class="grid" id="catalog"></div>
+    </section>
+  </main>
+
+  <div class="cart" id="cart" aria-live="polite">
+    <h3>Carrinho (<span id="cart-count">0</span>)</h3>
+    <div id="cart-list"></div>
+    <div class="cart-footer">
+      <strong>Total: R$ <span id="cart-total">0,00</span></strong>
+      <button class="btn" id="checkout">Finalizar</button>
+    </div>
+  </div>
+
+  <footer>
+    &copy; <span id="ano"></span> Livraria Fácil — Desenvolvido por você
+  </footer>
+
+  <script>
+    const books = [
+      {id:1,title:'Como Aprender Programação',author:'Ana Silva',price:39.90,isbn:'978-85-0000-000-1'},
+      {id:2,title:'Histórias do Nordeste',author:'João Pereira',price:29.50,isbn:'978-85-0000-000-2'},
+      {id:3,title:'Guia de Jardinagem',author:'Mariana Costa',price:24.00,isbn:'978-85-0000-000-3'},
+      {id:4,title:'Receitas Caseiras',author:'Luiza Ramos',price:34.90,isbn:'978-85-0000-000-4'}
+    ];
+
+    const catalog = document.getElementById('catalog');
+    const cartList = document.getElementById('cart-list');
+    const cartCount = document.getElementById('cart-count');
+    const cartTotalEl = document.getElementById('cart-total');
+    const ano = document.getElementById('ano'); ano.textContent = new Date().getFullYear();
+
+    let cart = {};
+
+    function formatBRL(n){ return n.toFixed(2).replace('.',','); }
+
+    function renderCatalog(list){
+      catalog.innerHTML = '';
+      list.forEach(b => {
+        const card = document.createElement('article'); card.className='card';
+        card.innerHTML = `
+          <div class="cover">Capa<br><small>${b.title}</small></div>
+          <div class="title">${b.title}</div>
+          <div class="author">${b.author} • ISBN ${b.isbn}</div>
+          <div class="card-footer">
+            <div class="price">R$ ${formatBRL(b.price)}</div>
+            <button class="btn" data-id="${b.id}">Adicionar</button>
+          </div>
+        `;
+        catalog.appendChild(card);
+      });
+    }
+
+    function renderCart(){
+      cartList.innerHTML='';
+      const ids = Object.keys(cart);
+      let total = 0;
+      ids.forEach(id => {
+        const item = cart[id];
+        total += item.price * item.qty;
+        const div = document.createElement('div'); div.className='cart-item';
+        div.innerHTML = `<div>${item.title} x ${item.qty}</div><div>R$ ${formatBRL(item.price*item.qty)}</div>`;
+        cartList.appendChild(div);
+      });
+      cartCount.textContent = ids.length;
+      cartTotalEl.textContent = formatBRL(total);
+    }
+
+    renderCatalog(books);
+
+    document.addEventListener('click', e => {
+      if(e.target.matches('[data-id]')){
+        const id = Number(e.target.getAttribute('data-id'));
+        const book = books.find(b => b.id===id);
+        if(!cart[id]) cart[id] = {...book, qty:0};
+        cart[id].qty += 1;
+        renderCart();
+      }
+    });
+
+    document.getElementById('search').addEventListener('input', e => {
+      const q = e.target.value.toLowerCase();
+      const filtered = books.filter(b => (b.title + ' ' + b.author + ' ' + b.isbn).toLowerCase().includes(q));
+      renderCatalog(filtered);
+    });
+
+    document.getElementById('checkout').addEventListener('click', () => {
+      if(Object.keys(cart).length===0){ alert('Carrinho vazio!'); return; }
+      const name = prompt('Nome do comprador:');
+      const address = prompt('Endereço para entrega:');
+      if(!name || !address){ alert('Compra cancelada. Nome e endereço são obrigatórios.'); return; }
+      alert('Pedido recebido! Obrigado, ' + name + '.');
+      cart = {};
+      renderCart();
+    });
+  </script>
+</body>
+</html>
