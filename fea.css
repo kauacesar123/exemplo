@@ -1,0 +1,8 @@
+.head {
+	width: 150px;
+	height: 150px;
+	background: #f1c27;
+	border-radius: 50%;
+	position: relative;
+	margin: 50px auto;
+}
